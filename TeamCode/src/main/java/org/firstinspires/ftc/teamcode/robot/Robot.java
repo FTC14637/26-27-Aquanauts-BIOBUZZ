@@ -13,9 +13,6 @@ import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Gates;
 import org.firstinspires.ftc.teamcode.mechanisms.Drive;
 
-//Alliance
-
-
 public class Robot {
 
     public final HardwareMap hardwareMap;

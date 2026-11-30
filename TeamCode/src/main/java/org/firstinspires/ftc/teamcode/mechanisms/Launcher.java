@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
+//package org.firstinspires.ftc.teamcode.configurables;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import com.bylazar.configurables.annotations.Configurable;
 
 //Ivy
 import com.pedropathing.ivy.Command;
@@ -16,15 +18,14 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 //The launcher on the back of the robot.
+@Configurable
 public class Launcher {
 
     //------------------Configuration------------------//
-    private final int targetVelocity = 2000; // Target velocity for the motors
-    private final int tolerance = 100; // Tolerance for the target velocity allowed for launch
-    private final int inTime = 250; //(milliseconds) How long the launcher must be within the target velocity tolerance to launch returns to IDLE with no input
+    private static int targetVelocity = 2000; // Target velocity for the motors
+    private static int tolerance = 100; // Tolerance for the target velocity allowed for launch
+    private static int inTime = 250; //(milliseconds) How long the launcher must be within the target velocity tolerance to launch returns to IDLE with no input
     //------------------------------------------------//
-
-    public double a, b, c;
 
     //Declarations
     private final DcMotorEx launcherFlyWheel;
@@ -35,8 +36,6 @@ public class Launcher {
         launcherFlyWheel.setDirection(DcMotorEx.Direction.REVERSE);
         launcherFlyWheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         launcherFlyWheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-
-        //gate = robot.hardwareMap.get(Servo.class, "gate");
     }
 
     //States
@@ -48,7 +47,6 @@ public class Launcher {
         return Command.build()
                 .setExecute(() -> {
                     if (state == State.OFF) {
-                        a = launcherFlyWheel.getVelocity();
                         state = State.ON;
                         launcherFlyWheel.setVelocity(targetVelocity);
                     } else if (state == State.ON) {
@@ -57,6 +55,32 @@ public class Launcher {
                     }
                 })
                 .setDone(() -> state == State.ON || state == State.OFF)
+                .requiring(launcherFlyWheel)
+                .setPriority(2);
+    }
+
+    public Command launcherOn() {
+        return Command.build()
+                .setExecute(() -> {
+                    if (state == State.OFF) {
+                        state = State.ON;
+                        launcherFlyWheel.setVelocity(targetVelocity);
+                    }
+                })
+                .setDone(() -> state == State.ON)
+                .requiring(launcherFlyWheel)
+                .setPriority(2);
+    }
+
+    public Command launcherOff() {
+        return Command.build()
+                .setExecute(() -> {
+                    if (state == State.ON) {
+                        state = State.OFF;
+                        launcherFlyWheel.setPower(0);
+                    }
+                })
+                .setDone(() -> state == State.OFF)
                 .requiring(launcherFlyWheel)
                 .setPriority(2);
     }

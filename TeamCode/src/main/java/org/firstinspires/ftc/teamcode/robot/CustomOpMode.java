@@ -21,6 +21,7 @@ public class CustomOpMode extends OpMode {
         currentAlliance = Alliance.fromSensor(robot.hardwareMap.get(ColorSensor.class, "colorSensor"));
 
         telemetry.addData("Alliance:", currentAlliance);
+        robot.panelsTelemetry.
 
         Scheduler.reset();
     }

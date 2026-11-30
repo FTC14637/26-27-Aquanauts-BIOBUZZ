@@ -62,7 +62,6 @@ public class MainTeleOp extends CustomOpMode {
         telemetry.addData("BLP: ", backLeftPower);
         telemetry.addData("FRP: ", frontRightPower);
         telemetry.addData("BRP: ,", backRightPower);
-        telemetry.addData("Tel", robot.launcher.a);
         telemetry.addData("LGate: ", robot.gates.gateLPos);
         telemetry.addData("RGate: ", robot.gates.gateRPos);
 
