@@ -30,33 +30,32 @@ public class Intake {
     public State state = State.OFF;
 
     //Commands
-    public Command toggleIntake() {
-        return Command.build()
-                .setExecute(() -> {
-                    if (state == State.OFF) {
-                        state = State.ON;
-                        intake.setPower(1);
-                    } else if (state == State.ON || state == State.REVERSE) {
-                        intake.setPower(0);
-                        state = State.OFF;
-                    }
-                })
-                .setDone(() -> state == State.ON || state == State.OFF)
-                .requiring(intake)
-                .setPriority(2);
-    }
+    public Command on() {
+        return instant(() -> state=State.ON).requiring(intake);
+    };
+    public Command off() {
+        return instant(() -> state=State.OFF).requiring(intake);
+    };
+    public Command toggle(){return conditional(() -> state==State.ON, on(), off());};
 
-    public Command reverseIntake() {
-        return Command.build()
-                .setExecute(() -> {
-                    if (state == State.OFF || state == State.ON) {
-                        intake.setPower(-1);
-                        state = State.REVERSE;
-                    }
-                })
-                .requiring(intake)
-                .setDone(() -> state == State.REVERSE)
-                .setBlockedBehavior(BlockedBehavior.CANCEL)
-                .setPriority(1);
+    public Command reverse() {
+        return instant(() -> state=State.REVERSE).requiring(intake);
+    };
+
+    //Main Loop
+    public Command loop() {
+        return infinite(() -> {
+            switch(state){
+                case ON:
+                    intake.setVelocity(60000);
+                    break;
+                case OFF:
+                    intake.setPower(0);
+                    break;
+                case REVERSE:
+                    intake.setVelocity(-1000);
+                    break;
+            }
+        });
     }
 }

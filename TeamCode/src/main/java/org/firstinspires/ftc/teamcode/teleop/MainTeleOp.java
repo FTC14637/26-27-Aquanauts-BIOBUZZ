@@ -83,11 +83,11 @@ public class MainTeleOp extends CustomOpMode {
         }
 
         if (gamepad2.rightTriggerWasPressed()) {
-            robot.intake.toggleIntake().schedule();
+            robot.intake.on().schedule();
         }
 
         if (gamepad2.rightBumperWasPressed()) {
-            robot.intake.reverseIntake().schedule();
+            robot.intake.reverse().schedule();
         }
 
         if (gamepad2.leftTriggerWasPressed()) {

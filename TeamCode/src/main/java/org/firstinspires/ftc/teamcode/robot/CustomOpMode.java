@@ -21,9 +21,10 @@ public class CustomOpMode extends OpMode {
         currentAlliance = Alliance.fromSensor(robot.hardwareMap.get(ColorSensor.class, "colorSensor"));
 
         telemetry.addData("Alliance:", currentAlliance);
-        robot.panelsTelemetry.
 
-        Scheduler.reset();
+        Scheduler.schedule(
+                robot.intake.loop()
+        );
     }
 
     @Override
@@ -33,6 +34,7 @@ public class CustomOpMode extends OpMode {
         if (gamepad1.xWasPressed()) {currentAlliance=Alliance.BLUE; telemetry.addData("Override alliance:", currentAlliance);}
 
         Scheduler.execute();
+        robot.telemetry.update();
     }
 
     @Override
