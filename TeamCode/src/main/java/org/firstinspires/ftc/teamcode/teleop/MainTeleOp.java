@@ -56,7 +56,6 @@ public class MainTeleOp extends CustomOpMode {
         telemetry.addData("Alliance: ", currentAlliance);
         telemetry.addData("Invert Mode: ", invertMode);
         telemetry.addData("Slow Mode: ", slowMode);
-        telemetry.addData("Intake: ", robot.intake.state);
         telemetry.addData("Launcher: ", robot.launcher.state);
         telemetry.addData("FLP: ", frontLeftPower);
         telemetry.addData("BLP: ", backLeftPower);
@@ -66,24 +65,16 @@ public class MainTeleOp extends CustomOpMode {
         telemetry.addData("RGate: ", robot.gates.gateRPos);
 
         //PAD 2
-        if (gamepad2.xWasPressed()) {
-            robot.gates.leftGate().schedule();
-        }
-
-        if (gamepad2.bWasPressed()) {
-            robot.gates.rightGate().schedule();
-        }
-
         if (gamepad2.aWasPressed()) {
-            robot.gates.gatesDown().schedule();
+            robot.gates.down().schedule();
         }
 
         if (gamepad2.yWasPressed()) {
-            robot.gates.gatesUp().schedule();
+            robot.gates.up().schedule();
         }
 
         if (gamepad2.rightTriggerWasPressed()) {
-            robot.intake.on().schedule();
+            robot.intake.toggle().schedule();
         }
 
         if (gamepad2.rightBumperWasPressed()) {
@@ -91,7 +82,11 @@ public class MainTeleOp extends CustomOpMode {
         }
 
         if (gamepad2.leftTriggerWasPressed()) {
-            robot.launcher.launcherToggle().schedule();
+            robot.launcher.toggle().schedule();
+        }
+
+        if (gamepad2.leftBumperWasPressed()) {
+            robot.launcher.reverse().schedule();
         }
 
         //PAD 1

@@ -1,14 +1,13 @@
 package org.firstinspires.ftc.teamcode.auto;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.robot.CustomOpMode;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
-
-
 import com.pedropathing.ivy.Command;
+import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
 
 @Disabled
@@ -17,7 +16,10 @@ public class BlueAuto extends CustomOpMode {
 
     private Command autoRoutine() {
         return sequential(
-                robot.drive.followPath(robot.drive.startToPark()),
+                robot.launcher.on(),
+                robot.launcher.waitUntilReady(),
+                robot.gates.up(),
+                waitMs(1500),
                 robot.drive.followPath(robot.drive.startToPark())
         );
     }

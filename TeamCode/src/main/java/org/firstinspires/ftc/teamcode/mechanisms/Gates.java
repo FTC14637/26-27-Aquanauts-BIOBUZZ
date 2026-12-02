@@ -21,67 +21,32 @@ public class Gates {
         gateL = robot.hardwareMap.get(Servo.class, "gateL");
         gateR = robot.hardwareMap.get(Servo.class, "gateR");
         gateR.setDirection(Servo.Direction.REVERSE);
-        gateRPos = gateR.getPosition();
-        gateLPos = gateL.getPosition();
 
     }
 
+    //States
+    public enum State {UP, DOWN}
+    public State state = State.UP;
 
     //Commands
-    public Command rightGate() {
-        return Command.build()
-                .setStart(() -> {
-                    gateRPos = gateR.getPosition();
-                })
-                .setExecute(() -> {
-                    if (gateRPos > 0.5) {
-                        gateR.setPosition(0.5);
-                    } else {
-                        gateR.setPosition(Servo.MAX_POSITION);
-                    }
-                })
-                .requiring(gateR)
-                .setBlockedBehavior(BlockedBehavior.CANCEL)
-                .setPriority(1);
-    }
-    public Command leftGate() {
-        return Command.build()
-                .setStart(() -> {
-                    gateLPos = gateL.getPosition();
-                })
-                .setExecute(() -> {
-                    if (gateLPos < 0.5) {
-                        gateL.setPosition(0.5);
-                    } else {
-                        gateL.setPosition(Servo.MIN_POSITION);
-                    }
-                })
-                .requiring(gateL)
-                .setBlockedBehavior(BlockedBehavior.CANCEL)
-                .setPriority(1);
-    }
-    public Command gatesUp() {
-       return Command.build()
-               .setStart(() -> {
-                   gateRPos = gateR.getPosition();
-                   gateLPos = gateL.getPosition();
-               })
-                .setExecute(() -> {
+    public Command up() {return instant(() -> state= State.UP).requiring(gateR, gateL);};
+    public Command down() {return instant(() -> state= State.DOWN).requiring(gateR, gateL);};
+    public Command toggle(){return conditional(() -> state == State.UP, down(), up()).requiring(gateR, gateL);};
+
+    //Main Loop
+    public Command loop() {
+        return infinite(() -> {
+            switch(state){
+                case UP:
                     gateR.setPosition(0.5);
                     gateL.setPosition(0.5);
-                })
-                .requiring(gateL, gateR)
-                .setPriority(2);
-    }
-
-    public Command gatesDown() {
-        return Command.build()
-                .setExecute(() -> {
+                    break;
+                case DOWN:
                     gateR.setPosition(Servo.MAX_POSITION);
                     gateL.setPosition(Servo.MIN_POSITION);
-                })
-                .requiring(gateL, gateR)
-                .setPriority(2);
+                    break;
+            }
+        });
     }
 }
 

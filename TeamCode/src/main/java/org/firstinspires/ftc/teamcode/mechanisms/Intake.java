@@ -7,8 +7,6 @@ import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.commands.Commands.*;
 
 //Hardware
-import com.pedropathing.ivy.behaviors.BlockedBehavior;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
@@ -33,14 +31,10 @@ public class Intake {
     public Command on() {
         return instant(() -> state=State.ON).requiring(intake);
     };
-    public Command off() {
-        return instant(() -> state=State.OFF).requiring(intake);
-    };
-    public Command toggle(){return conditional(() -> state==State.ON, on(), off());};
+    public Command off() {return instant(() -> state=State.OFF).requiring(intake);};
+    public Command toggle(){return conditional(() -> state==State.ON, off(), on()).requiring(intake);};
 
-    public Command reverse() {
-        return instant(() -> state=State.REVERSE).requiring(intake);
-    };
+    public Command reverse() {return instant(() -> state=State.REVERSE).requiring(intake);};
 
     //Main Loop
     public Command loop() {

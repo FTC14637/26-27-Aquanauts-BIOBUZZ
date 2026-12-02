@@ -23,7 +23,9 @@ public class CustomOpMode extends OpMode {
         telemetry.addData("Alliance:", currentAlliance);
 
         Scheduler.schedule(
-                robot.intake.loop()
+                robot.intake.loop(),
+                robot.launcher.loop(),
+                robot.gates.loop()
         );
     }
 

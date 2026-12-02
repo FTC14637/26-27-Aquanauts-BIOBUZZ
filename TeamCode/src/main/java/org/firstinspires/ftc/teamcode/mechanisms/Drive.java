@@ -63,9 +63,7 @@ public class Drive {
 
     //Commands
     public void setStartPose(Pose pose) {follower.setPose(pose);} //This can be used to reline the robot mid tele op
-
     public Command followPath(Path path) {return follow(follower, path);}
-
     public Command holdPose(Pose pose) {return hold(follower, pose);} //Tells the follower to not allow the robot to move
 
     //Main Loop

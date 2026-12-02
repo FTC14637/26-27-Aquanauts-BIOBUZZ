@@ -29,7 +29,6 @@ public class Launcher {
 
     //Declarations
     private final DcMotorEx launcherFlyWheel;
-    //private final Servo gate;
     private final ElapsedTime timer = new ElapsedTime();
     public Launcher(Robot robot) {
         launcherFlyWheel = robot.hardwareMap.get(DcMotorEx.class, "launcherFlyWheel");
@@ -39,49 +38,31 @@ public class Launcher {
     }
 
     //States
-    public enum State {OFF, SPINNING_UP, READY, ON, REVERSE}
+    public enum State {OFF, ON, REVERSE, NOT_READY}
     public State state = State.OFF;
 
     //Commands
-    public Command launcherToggle() {
-        return Command.build()
-                .setExecute(() -> {
-                    if (state == State.OFF) {
-                        state = State.ON;
-                        launcherFlyWheel.setVelocity(targetVelocity);
-                    } else if (state == State.ON) {
-                        launcherFlyWheel.setPower(0);
-                        state = State.OFF;
-                    }
-                })
-                .setDone(() -> state == State.ON || state == State.OFF)
-                .requiring(launcherFlyWheel)
-                .setPriority(2);
-    }
+    public Command on() {return instant(() -> state= State.ON).requiring(launcherFlyWheel);};
+    public Command off() {return instant(() -> state= State.OFF).requiring(launcherFlyWheel);};
+    public Command toggle(){return conditional(() -> state == State.ON, off(), on()).requiring(launcherFlyWheel);};
 
-    public Command launcherOn() {
-        return Command.build()
-                .setExecute(() -> {
-                    if (state == State.OFF) {
-                        state = State.ON;
-                        launcherFlyWheel.setVelocity(targetVelocity);
-                    }
-                })
-                .setDone(() -> state == State.ON)
-                .requiring(launcherFlyWheel)
-                .setPriority(2);
-    }
+    public Command reverse() {return instant(() -> state= State.REVERSE).requiring(launcherFlyWheel);};
+    public Command waitUntilReady() {return waitUntil(() -> Math.abs(launcherFlyWheel.getVelocity() - targetVelocity) <=  tolerance).requiring(launcherFlyWheel);};
 
-    public Command launcherOff() {
-        return Command.build()
-                .setExecute(() -> {
-                    if (state == State.ON) {
-                        state = State.OFF;
-                        launcherFlyWheel.setPower(0);
-                    }
-                })
-                .setDone(() -> state == State.OFF)
-                .requiring(launcherFlyWheel)
-                .setPriority(2);
+    //Main Loop
+    public Command loop() {
+        return infinite(() -> {
+            switch(state){
+                case ON:
+                    launcherFlyWheel.setVelocity(targetVelocity);
+                    break;
+                case OFF:
+                    launcherFlyWheel.setPower(0);
+                    break;
+                case REVERSE:
+                    launcherFlyWheel.setVelocity(-1000);
+                    break;
+            }
+        });
     }
 }
