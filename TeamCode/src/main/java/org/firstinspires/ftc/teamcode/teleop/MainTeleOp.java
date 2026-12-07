@@ -1,10 +1,11 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
+import static com.pedropathing.ivy.groups.Groups.*;
+
+import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Hardware;
-import org.firstinspires.ftc.teamcode.mechanisms.Intake;
-import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
 import org.firstinspires.ftc.teamcode.robot.CustomOpMode;
 
 @TeleOp(name = "TelOpV1", group = "Aquanauts")
@@ -57,36 +58,41 @@ public class MainTeleOp extends CustomOpMode {
         telemetry.addData("Invert Mode: ", invertMode);
         telemetry.addData("Slow Mode: ", slowMode);
         telemetry.addData("Launcher: ", robot.launcher.state);
+        telemetry.addData("Launcher Speed: ", robot.launcher.launcherFlyWheel.getVelocity());
         telemetry.addData("FLP: ", frontLeftPower);
         telemetry.addData("BLP: ", backLeftPower);
         telemetry.addData("FRP: ", frontRightPower);
         telemetry.addData("BRP: ,", backRightPower);
-        telemetry.addData("LGate: ", robot.gates.gateLPos);
-        telemetry.addData("RGate: ", robot.gates.gateRPos);
 
         //PAD 2
-        if (gamepad1.aWasPressed()) {
-            robot.gates.down().schedule();
+        if (gamepad2.yWasPressed()) {
+            robot.gates.toggle().schedule();
         }
 
-        if (gamepad1.yWasPressed()) {
-            robot.gates.up().schedule();
+        if (gamepad2.aWasPressed()) {
+            Scheduler.schedule(
+                    sequential(
+                            robot.launcher.on(),
+                            robot.launcher.waitUntilReady(),
+                            robot.gates.up()
+                    )
+            );
         }
 
-        if (gamepad1.rightTriggerWasPressed()) {
+        if (gamepad2.rightTriggerWasPressed()) {
             robot.intake.toggle().schedule();
         }
 
-        if (gamepad1.rightBumperWasPressed()) {
-            robot.intake.reverse().schedule();
+        if (gamepad2.rightBumperWasPressed()) {
+            robot.intake.reverseToggle().schedule();
         }
 
-        if (gamepad1.leftTriggerWasPressed()) {
+        if (gamepad2.leftTriggerWasPressed()) {
             robot.launcher.toggle().schedule();
         }
 
-        if (gamepad1.leftBumperWasPressed()) {
-            robot.launcher.reverse().schedule();
+        if (gamepad2.leftBumperWasPressed()) {
+            robot.launcher.reverseToggle().schedule();
         }
 
         //PAD 1

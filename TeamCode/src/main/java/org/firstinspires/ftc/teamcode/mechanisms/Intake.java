@@ -35,6 +35,7 @@ public class Intake {
     public Command toggle(){return conditional(() -> state==State.ON, off(), on()).requiring(intake);};
 
     public Command reverse() {return instant(() -> state=State.REVERSE).requiring(intake);};
+    public Command reverseToggle() {return conditional(() -> state == State.REVERSE, off(), reverse()).requiring(intake);};
 
     //Main Loop
     public Command loop() {

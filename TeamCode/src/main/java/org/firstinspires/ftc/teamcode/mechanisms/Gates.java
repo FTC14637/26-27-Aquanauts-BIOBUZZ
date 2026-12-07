@@ -7,21 +7,17 @@ import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.commands.Commands.*;
 
 //Hardware
-import com.pedropathing.ivy.behaviors.BlockedBehavior;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.Range;
 
 public class Gates {
 
     //Declarations
     private final Servo gateL, gateR;
-    public double gateRPos = 0, gateLPos = 0;
 
     public Gates(Robot robot) {
         gateL = robot.hardwareMap.get(Servo.class, "gateL");
         gateR = robot.hardwareMap.get(Servo.class, "gateR");
         gateR.setDirection(Servo.Direction.REVERSE);
-
     }
 
     //States
@@ -39,7 +35,7 @@ public class Gates {
             switch(state){
                 case UP:
                     gateR.setPosition(0.5);
-                    //gateL.setPosition(0.5);
+                    gateL.setPosition(0.5);
                     break;
                 case DOWN:
                     gateR.setPosition(Servo.MAX_POSITION);
