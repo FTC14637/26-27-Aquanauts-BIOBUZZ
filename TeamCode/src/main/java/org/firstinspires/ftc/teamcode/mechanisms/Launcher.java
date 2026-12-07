@@ -1,81 +1,67 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
+//package org.firstinspires.ftc.teamcode.configurables;
 
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.util.ElapsedTime;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import com.bylazar.configurables.annotations.Configurable;
 
+//Ivy
 import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.commands.Commands.*;
 
+//Hardware
+import com.pedropathing.ivy.behaviors.BlockedBehavior;
+import com.pedropathing.ivy.behaviors.InterruptedBehavior;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+//The launcher on the back of the robot.
+@Configurable
 public class Launcher {
 
+    //------------------Configuration------------------//
+    private static int targetVelocity = 2000; // Target velocity for the motors
+    private static int tolerance = 100; // Tolerance for the target velocity allowed for launch
+    private static int inTime = 250; //(milliseconds) How long the launcher must be within the target velocity tolerance to launch returns to IDLE with no input
+    //------------------------------------------------//
 
+    //Declarations
     private final DcMotorEx launcherFlyWheel;
+    private final ElapsedTime timer = new ElapsedTime();
     public Launcher(Robot robot) {
         launcherFlyWheel = robot.hardwareMap.get(DcMotorEx.class, "launcherFlyWheel");
+        launcherFlyWheel.setDirection(DcMotorEx.Direction.REVERSE);
+        launcherFlyWheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        launcherFlyWheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
 
-    public enum State {IDLE, SPEEDING_UP, READY, LAUNCHING}
+    //States
+    public enum State {OFF, ON, REVERSE, NOT_READY}
+    public State state = State.OFF;
 
-    public State state = State.IDLE;
+    //Commands
+    public Command on() {return instant(() -> state= State.ON).requiring(launcherFlyWheel);};
+    public Command off() {return instant(() -> state= State.OFF).requiring(launcherFlyWheel);};
+    public Command toggle(){return conditional(() -> state == State.ON, off(), on()).requiring(launcherFlyWheel);};
 
-    private final ElapsedTime inToleranceTimer = new ElapsedTime();
+    public Command reverse() {return instant(() -> state= State.REVERSE).requiring(launcherFlyWheel);};
+    public Command waitUntilReady() {return waitUntil(() -> Math.abs(launcherFlyWheel.getVelocity() - targetVelocity) <=  tolerance).requiring(launcherFlyWheel);};
 
-    private final int TARGET_LAUNCHER_VELOCITY = 5000; // Target RPM for both launcher motors
-    private final int LAUNCHER_TOLERANCE = 100; // Tolerance of RPM required for launch
-    private final int LAUNCHER_IN_RANGE_TIME = 250; // How long the launcher must be within the target RPM tolerance to launch (milliseconds)
-    private final int LAUNCHER_TIMEOUT = 10; //SECONDS
-
-    //Ivy Commands
-    public Command on() {return instant(() -> state= State.SPEEDING_UP).requiring(launcherFlyWheel);};
-
-    public Command launch() {return instant(() -> state= State.LAUNCHING).requiring(launcherFlyWheel);};
-
-    public Command off() {
-        return instant(() -> state= State.IDLE).requiring(launcherFlyWheel);
-    };
-
+    //Main Loop
     public Command loop() {
         return infinite(() -> {
-            switch (state) {
-                case IDLE:
+            switch(state){
+                case ON:
+                    launcherFlyWheel.setVelocity(targetVelocity);
+                    break;
+                case OFF:
                     launcherFlyWheel.setPower(0);
-                    //TODO add close gate to stop balls from launching
                     break;
-
-                case SPEEDING_UP:
-                    inToleranceTimer.reset();
-                    launcherFlyWheel.setVelocity(TARGET_LAUNCHER_VELOCITY);
-
-                    // Check if flywheel is fast enough (with a small tolerance)
-                    if (Math.abs(launcherFlyWheel.getVelocity() - TARGET_LAUNCHER_VELOCITY) <= LAUNCHER_TOLERANCE) {
-                        // If the flywheel has been stable in range for long enough, transition to launch
-                        if (inToleranceTimer.milliseconds() >= LAUNCHER_IN_RANGE_TIME) {
-                            state = State.READY;
-                            inToleranceTimer.reset(); // Reuse the timer to track how long the gate stays open
-                        }
-                    } else {
-                        inToleranceTimer.reset();
-                    }
+                case REVERSE:
+                    launcherFlyWheel.setVelocity(-1000);
                     break;
-
-                case READY:
-
-                    launcherFlyWheel.setVelocity(TARGET_LAUNCHER_VELOCITY);
-
-                    inToleranceTimer.reset();
-                    if (inToleranceTimer.seconds() >= LAUNCHER_TIMEOUT) {
-                        state = State.IDLE;
-                    }
-
-                    break;
-
-                case LAUNCHING:
-                    launcherFlyWheel.setVelocity(TARGET_LAUNCHER_VELOCITY);
-                    //TODO open gate
-
-                    break;
-
             }
         });
     }

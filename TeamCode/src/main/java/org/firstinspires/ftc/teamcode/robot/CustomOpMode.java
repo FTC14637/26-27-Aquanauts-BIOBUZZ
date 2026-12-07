@@ -1,32 +1,45 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+//Ivy
 import com.pedropathing.ivy.Scheduler;
+
+//FTC
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import org.firstinspires.ftc.teamcode.robot.Robot;
-import org.firstinspires.ftc.robotcore.external.Telemetry;
+
+//Alliance
+import com.qualcomm.robotcore.hardware.ColorSensor;
 
 public class CustomOpMode extends OpMode {
 
     protected Robot robot;
-    //private Telemetry telemetry;
+    public static Alliance currentAlliance;
 
     @Override
     public void init(){
         robot = new Robot(this);
 
+        currentAlliance = Alliance.fromSensor(robot.hardwareMap.get(ColorSensor.class, "colorSensor"));
+
+        telemetry.addData("Alliance:", currentAlliance);
+
         Scheduler.reset();
 
         Scheduler.schedule(
                 robot.intake.loop(),
-                robot.wiper.loop(),
                 robot.launcher.loop(),
-                robot.drive.loop()
+                robot.gates.loop()
         );
+
+        Scheduler.execute();
     }
 
     @Override
     public void init_loop() {
-        Scheduler.execute();
+
+        if (gamepad1.bWasPressed()) {currentAlliance=Alliance.RED; telemetry.addData("Override alliance:", currentAlliance);}
+        if (gamepad1.xWasPressed()) {currentAlliance=Alliance.BLUE; telemetry.addData("Override alliance:", currentAlliance);}
+
+        robot.telemetry.update();
     }
 
     @Override

@@ -23,7 +23,6 @@ public class MainTeleOp extends CustomOpMode {
         super.init();
 
         hardware.init(hardwareMap);
-
         telemetry.addLine("Initialized, waiting for start...");
     }
 
@@ -36,7 +35,7 @@ public class MainTeleOp extends CustomOpMode {
     public void loop() {
         super.loop();
 
-        double y = (invertMode? 1 : -1)*gamepad1.left_stick_y;
+        double y = (invertMode ? 1 : -1)*gamepad1.left_stick_y;
         double x = gamepad1.left_stick_x;
         double rx = gamepad1.right_stick_x;
 
@@ -54,57 +53,49 @@ public class MainTeleOp extends CustomOpMode {
         hardware.frontRight.setPower(frontRightPower);
         hardware.backRight.setPower(backRightPower);
 
+        telemetry.addData("Alliance: ", currentAlliance);
         telemetry.addData("Invert Mode: ", invertMode);
         telemetry.addData("Slow Mode: ", slowMode);
-        telemetry.addData("Intake: ", robot.intake.state);
         telemetry.addData("Launcher: ", robot.launcher.state);
         telemetry.addData("FLP: ", frontLeftPower);
         telemetry.addData("BLP: ", backLeftPower);
         telemetry.addData("FRP: ", frontRightPower);
         telemetry.addData("BRP: ,", backRightPower);
+        telemetry.addData("LGate: ", robot.gates.gateLPos);
+        telemetry.addData("RGate: ", robot.gates.gateRPos);
 
-        if (gamepad2.leftBumperWasPressed() && robot.launcher.state == Launcher.State.IDLE) {
-            robot.launcher.on();
-            //launcher on
+        //PAD 2
+        if (gamepad1.aWasPressed()) {
+            robot.gates.down().schedule();
         }
 
-        if (gamepad2.leftTriggerWasPressed() && robot.launcher.state == Launcher.State.READY) {
-            //launcher lauch
-            robot.launcher.launch();
-        }
-
-        if (gamepad1.bWasPressed()) {
-            //extend
-            robot.wiper.extend().schedule();
-        }
-
-        if (gamepad1.xWasPressed()) {
-            //retract wiper
-            robot.wiper.retract().schedule();
+        if (gamepad1.yWasPressed()) {
+            robot.gates.up().schedule();
         }
 
         if (gamepad1.rightTriggerWasPressed()) {
-            //slow mode
+            robot.intake.toggle().schedule();
+        }
+
+        if (gamepad1.rightBumperWasPressed()) {
+            robot.intake.reverse().schedule();
+        }
+
+        if (gamepad1.leftTriggerWasPressed()) {
+            robot.launcher.toggle().schedule();
+        }
+
+        if (gamepad1.leftBumperWasPressed()) {
+            robot.launcher.reverse().schedule();
+        }
+
+        //PAD 1
+        if (gamepad1.xWasPressed()) {
             slowMode = !slowMode;
         }
 
-        if (gamepad1.aWasPressed()) {
-            //invert mode
+        if (gamepad1.bWasPressed()) {
             invertMode =!invertMode;
-        }
-
-        if (gamepad2.rightBumperWasPressed()) {
-            //intake toggle
-            if(robot.intake.state == Intake.State.OFF) {
-                robot.intake.on().schedule();
-            } else if (robot.intake.state ==  Intake.State.ON || robot.intake.state == Intake.State.REVERSE) {
-                robot.intake.off().schedule();
-            }
-        }
-
-        if (gamepad2.yWasPressed() &&  (robot.intake.state == Intake.State.OFF || robot.intake.state == Intake.State.ON)) {
-            //reverse intake
-            robot.intake.reverse().schedule();
         }
     }
 }

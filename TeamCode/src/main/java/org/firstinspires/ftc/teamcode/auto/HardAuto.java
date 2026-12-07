@@ -14,14 +14,15 @@ public class HardAuto extends LinearOpMode {
     public void runOpMode() {
 
         hardware.init(hardwareMap);
+        telemetry.addLine("Initialized, waiting for start...");
 
         waitForStart();
         if(isStopRequested()) return; // Stops if stopped is pressed
 
         if(opModeIsActive()) {
-            stright(0.25, 750);
-            turnRight(0.25,1100);
-            back(.25, 750);
+            stright(0.5, 775);
+            right(0.5,1000);
+            back(.5, 550);
 
             telemetry.update();
         }
@@ -51,11 +52,23 @@ public class HardAuto extends LinearOpMode {
         hardware.backRight.setPower(0);
     }
 
-    private void sideRight(double speed, long time) {
+    private void right(double speed, long time) {
         hardware.frontLeft.setPower(speed);
         hardware.frontRight.setPower(-speed);
         hardware.backLeft.setPower(-speed);
         hardware.backRight.setPower(speed);
+        sleep(time);
+        hardware.frontLeft.setPower(0);
+        hardware.frontRight.setPower(0);
+        hardware.backLeft.setPower(0);
+        hardware.backRight.setPower(0);
+    }
+
+    private void left(double speed, long time) {
+        hardware.frontLeft.setPower(-speed);
+        hardware.frontRight.setPower(speed);
+        hardware.backLeft.setPower(speed);
+        hardware.backRight.setPower(-speed);
         sleep(time);
         hardware.frontLeft.setPower(0);
         hardware.frontRight.setPower(0);
@@ -67,18 +80,6 @@ public class HardAuto extends LinearOpMode {
         hardware.frontRight.setPower(speed);
         hardware.backLeft.setPower(-speed);
         hardware.backRight.setPower(speed);
-        sleep(time);
-        hardware.frontLeft.setPower(0);
-        hardware.frontRight.setPower(0);
-        hardware.backLeft.setPower(0);
-        hardware.backRight.setPower(0);
-    }
-
-    private void sideLeft(double speed, long time) {
-        hardware.frontLeft.setPower(-speed);
-        hardware.frontRight.setPower(speed);
-        hardware.backLeft.setPower(speed);
-        hardware.backRight.setPower(-speed);
         sleep(time);
         hardware.frontLeft.setPower(0);
         hardware.frontRight.setPower(0);
