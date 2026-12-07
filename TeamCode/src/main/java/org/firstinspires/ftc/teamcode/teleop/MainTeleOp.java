@@ -35,7 +35,7 @@ public class MainTeleOp extends CustomOpMode {
     public void loop() {
         super.loop();
 
-        double y = (invertMode ? -1 : 1)*gamepad1.left_stick_y;
+        double y = (invertMode ? 1 : -1)*gamepad1.left_stick_y;
         double x = gamepad1.left_stick_x;
         double rx = gamepad1.right_stick_x;
 
@@ -65,36 +65,36 @@ public class MainTeleOp extends CustomOpMode {
         telemetry.addData("RGate: ", robot.gates.gateRPos);
 
         //PAD 2
-        if (gamepad2.aWasPressed()) {
+        if (gamepad1.aWasPressed()) {
             robot.gates.down().schedule();
         }
 
-        if (gamepad2.yWasPressed()) {
+        if (gamepad1.yWasPressed()) {
             robot.gates.up().schedule();
         }
 
-        if (gamepad2.rightTriggerWasPressed()) {
+        if (gamepad1.rightTriggerWasPressed()) {
             robot.intake.toggle().schedule();
         }
 
-        if (gamepad2.rightBumperWasPressed()) {
+        if (gamepad1.rightBumperWasPressed()) {
             robot.intake.reverse().schedule();
         }
 
-        if (gamepad2.leftTriggerWasPressed()) {
+        if (gamepad1.leftTriggerWasPressed()) {
             robot.launcher.toggle().schedule();
         }
 
-        if (gamepad2.leftBumperWasPressed()) {
+        if (gamepad1.leftBumperWasPressed()) {
             robot.launcher.reverse().schedule();
         }
 
         //PAD 1
-        if (gamepad1.rightBumperWasPressed()) {
+        if (gamepad1.xWasPressed()) {
             slowMode = !slowMode;
         }
 
-        if (gamepad1.leftBumperWasPressed()) {
+        if (gamepad1.bWasPressed()) {
             invertMode =!invertMode;
         }
     }

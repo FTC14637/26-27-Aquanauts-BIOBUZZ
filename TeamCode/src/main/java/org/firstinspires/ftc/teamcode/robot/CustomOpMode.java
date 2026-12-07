@@ -22,11 +22,15 @@ public class CustomOpMode extends OpMode {
 
         telemetry.addData("Alliance:", currentAlliance);
 
+        Scheduler.reset();
+
         Scheduler.schedule(
                 robot.intake.loop(),
                 robot.launcher.loop(),
                 robot.gates.loop()
         );
+
+        Scheduler.execute();
     }
 
     @Override
@@ -35,7 +39,6 @@ public class CustomOpMode extends OpMode {
         if (gamepad1.bWasPressed()) {currentAlliance=Alliance.RED; telemetry.addData("Override alliance:", currentAlliance);}
         if (gamepad1.xWasPressed()) {currentAlliance=Alliance.BLUE; telemetry.addData("Override alliance:", currentAlliance);}
 
-        Scheduler.execute();
         robot.telemetry.update();
     }
 

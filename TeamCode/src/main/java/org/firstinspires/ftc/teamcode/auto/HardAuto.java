@@ -29,10 +29,10 @@ public class HardAuto extends LinearOpMode {
     }
 
     private void stright(double speed, long time) {
-        hardware.frontLeft.setPower(-speed);
-        hardware.frontRight.setPower(-speed);
-        hardware.backLeft.setPower(-speed);
-        hardware.backRight.setPower(-speed);
+        hardware.frontLeft.setPower(speed);
+        hardware.frontRight.setPower(speed);
+        hardware.backLeft.setPower(speed);
+        hardware.backRight.setPower(speed);
         sleep(time);
         hardware.frontLeft.setPower(0);
         hardware.frontRight.setPower(0);
@@ -41,10 +41,10 @@ public class HardAuto extends LinearOpMode {
     }
 
     private void back(double speed, long time) {
-        hardware.frontLeft.setPower(speed);
-        hardware.frontRight.setPower(speed);
-        hardware.backLeft.setPower(speed);
-        hardware.backRight.setPower(speed);
+        hardware.frontLeft.setPower(-speed);
+        hardware.frontRight.setPower(-speed);
+        hardware.backLeft.setPower(-speed);
+        hardware.backRight.setPower(-speed);
         sleep(time);
         hardware.frontLeft.setPower(0);
         hardware.frontRight.setPower(0);
@@ -53,10 +53,10 @@ public class HardAuto extends LinearOpMode {
     }
 
     private void right(double speed, long time) {
-        hardware.frontLeft.setPower(-speed);
-        hardware.frontRight.setPower(speed);
-        hardware.backLeft.setPower(speed);
-        hardware.backRight.setPower(-speed);
+        hardware.frontLeft.setPower(speed);
+        hardware.frontRight.setPower(-speed);
+        hardware.backLeft.setPower(-speed);
+        hardware.backRight.setPower(speed);
         sleep(time);
         hardware.frontLeft.setPower(0);
         hardware.frontRight.setPower(0);
@@ -65,19 +65,8 @@ public class HardAuto extends LinearOpMode {
     }
 
     private void left(double speed, long time) {
-        hardware.frontLeft.setPower(speed);
-        hardware.frontRight.setPower(-speed);
-        hardware.backLeft.setPower(-speed);
-        hardware.backRight.setPower(speed);
-        sleep(time);
-        hardware.frontLeft.setPower(0);
-        hardware.frontRight.setPower(0);
-        hardware.backLeft.setPower(0);
-        hardware.backRight.setPower(0);
-    }
-    private void turnRight(double speed, long time) {
-        hardware.frontLeft.setPower(speed);
-        hardware.frontRight.setPower(-speed);
+        hardware.frontLeft.setPower(-speed);
+        hardware.frontRight.setPower(speed);
         hardware.backLeft.setPower(speed);
         hardware.backRight.setPower(-speed);
         sleep(time);
@@ -86,12 +75,23 @@ public class HardAuto extends LinearOpMode {
         hardware.backLeft.setPower(0);
         hardware.backRight.setPower(0);
     }
-
-    private void turnLeft(double speed, long time) {
+    private void turnRight(double speed, long time) {
         hardware.frontLeft.setPower(-speed);
         hardware.frontRight.setPower(speed);
         hardware.backLeft.setPower(-speed);
         hardware.backRight.setPower(speed);
+        sleep(time);
+        hardware.frontLeft.setPower(0);
+        hardware.frontRight.setPower(0);
+        hardware.backLeft.setPower(0);
+        hardware.backRight.setPower(0);
+    }
+
+    private void turnLeft(double speed, long time) {
+        hardware.frontLeft.setPower(speed);
+        hardware.frontRight.setPower(-speed);
+        hardware.backLeft.setPower(speed);
+        hardware.backRight.setPower(-speed);
         sleep(time);
         hardware.frontLeft.setPower(0);
         hardware.frontRight.setPower(0);

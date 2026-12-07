@@ -26,7 +26,7 @@ public class Gates {
 
     //States
     public enum State {UP, DOWN}
-    public State state = State.UP;
+    public State state = State.DOWN;
 
     //Commands
     public Command up() {return instant(() -> state= State.UP).requiring(gateR, gateL);};
@@ -39,7 +39,7 @@ public class Gates {
             switch(state){
                 case UP:
                     gateR.setPosition(0.5);
-                    gateL.setPosition(0.5);
+                    //gateL.setPosition(0.5);
                     break;
                 case DOWN:
                     gateR.setPosition(Servo.MAX_POSITION);
